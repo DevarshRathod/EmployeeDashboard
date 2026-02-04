@@ -1,0 +1,188 @@
+﻿@{
+    ViewData["Title"] = "Employee Analytics Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="dashboard-header">
+        <h3>
+            <i class="bi bi-bar-chart-fill"></i>
+            Employee Analytics Dashboard
+        </h3>
+        <small>Department-wise drill-down analytics with real-time insights</small>
+    </div>
+
+    <div class="row">
+        <!-- Chart Section -->
+        <div class="col-lg-5 col-md-12 mb-4">
+            <div class="card chart-card fade-in">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-pie-chart-fill"></i>
+                        Employees by Department
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Summary Table -->
+        <div class="col-lg-7 col-md-12 mb-4">
+            <div class="card fade-in">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="bi bi-table"></i>
+                        Department Summary
+                    </h5>
+                    <div class="table-responsive">
+                        <div class="table-container">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Department</th>
+                                        <th>No. of Employees</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="departmentGrid"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Details Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
+                        <h5 class="card-title mb-0" id="employeeTitle">
+                            <i class="bi bi-people-fill"></i>
+                            Employees
+                        </h5>
+                        <button id="exportBtn" class="btn btn-success btn-sm d-none" onclick="openExportModal()">
+                            <i class="bi bi-download"></i>
+                            Export
+                        </button>
+                    </div>
+
+                    <!-- Search Box -->
+                    <div class="input-group search-input">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text"
+                               id="searchBox"
+                               class="form-control"
+                               placeholder="Search employees..."
+                               oninput="onSearch()">
+                    </div>
+
+                    <!-- Employee Table -->
+                    <div class="table-responsive">
+                        <div class="table-container">
+                            <table class="table table-hover" id="employeeGrid">
+                                <thead>
+                                    <tr>
+                                        <th onclick="sortGrid('FirstName')">
+                                            First Name
+                                            <i class="bi bi-arrow-down-up ms-1" style="opacity: 0.3;"></i>
+                                        </th>
+                                        <th onclick="sortGrid('LastName')">
+                                            Last Name
+                                            <i class="bi bi-arrow-down-up ms-1" style="opacity: 0.3;"></i>
+                                        </th>
+                                        <th onclick="sortGrid('Email')">
+                                            Email
+                                            <i class="bi bi-arrow-down-up ms-1" style="opacity: 0.3;"></i>
+                                        </th>
+                                        <th onclick="sortGrid('HireDate')">
+                                            Hire Date
+                                            <i class="bi bi-arrow-down-up ms-1" style="opacity: 0.3;"></i>
+                                        </th>
+                                        <th onclick="sortGrid('Salary')">
+                                            Salary
+                                            <i class="bi bi-arrow-down-up ms-1" style="opacity: 0.3;"></i>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-5">
+                                            Select a department to view employees
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-controls col-md-2">
+                        <div>
+                            <select class="form-select form-select-sm" onchange="changePageSize(this.value)" id="pageSizeSelect">
+                                <option value="5" selected>5 per page</option>
+                                <option value="10">10 per page</option>
+                                <option value="20">20 per page</option>
+                                <option value="50">50 per page</option>
+                            </select>
+                        </div>
+                        <br />
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm" id="prevBtn" onclick="prevPage()" disabled>
+                                <i class="bi bi-chevron-left"></i>
+                                Previous
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" id="nextBtn" onclick="nextPage()" disabled>
+                                Next
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-download me-2"></i>
+                    Export Employees
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="exportPage">Page Number</label>
+                    <input type="number" class="form-control" id="exportPage" min="1" value="1">
+                </div>
+                <div class="mb-3">
+                    <label for="exportPageSize">Page Size</label>
+                    <input type="number" class="form-control" id="exportPageSize" min="1" value="10">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-success" onclick="exportData('excel')">
+                    <i class="bi bi-file-earmark-excel me-1"></i>
+                    Export to Excel
+                </button>
+                <button type="button" class="btn btn-danger" onclick="exportData('pdf')">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>
+                    Export to PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
