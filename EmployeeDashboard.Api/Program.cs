@@ -25,12 +25,16 @@ builder.Services.AddSwaggerGen(c =>
 
 #region CORS
 
+var corsOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowMvcClient", policy =>
     {
         policy
-            .WithOrigins("https://localhost:7034") // MVC app URL
+            .WithOrigins(corsOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

@@ -1,4 +1,4 @@
-﻿const apiBaseUrl = "https://localhost:7208/api/dashboard";
+﻿const apiBaseUrl = window.appConfig.apiBaseUrl + "/api/dashboard";
 
 // Global Vriables
 let selectedDepartmentId = null;
